@@ -6,21 +6,62 @@
 </head>
 <body>
   <header>
-    <img src="../icons/icon.svg" alt="" width="20" height="20">
-    <h1>Workspace Dark</h1>
-    <label class="switch" title="Turn dark mode on or off everywhere">
-      <input type="checkbox" data-key="enabled">
+    <img src="../icons/icon.svg" alt="" width="22" height="22">
+    <div class="title">
+      <h1>Workspace Dark</h1>
+      <span id="status">On</span>
+    </div>
+    <label class="switch big" title="Turn dark mode on or off everywhere">
+      <input type="checkbox" data-key="enabled" aria-label="Dark mode">
       <span></span>
     </label>
   </header>
 
-  <section id="apps">
-    <label class="row"><span>Drive</span><input type="checkbox" data-key="drive"></label>
-    <label class="row"><span>Docs <small>pages stay white</small></span><input type="checkbox" data-key="docs"></label>
-    <label class="row"><span>Slides <small>slides stay white</small></span><input type="checkbox" data-key="slides"></label>
-    <label class="row"><span>Sheets</span><input type="checkbox" data-key="sheets"></label>
-    <label class="row sub"><span>Dark cell grid</span><input type="checkbox" data-key="sheetsGrid"></label>
-  </section>
+  <main id="settings">
+    <section>
+      <h2>Theme</h2>
+      <div class="segmented" role="radiogroup" aria-label="Theme">
+        <label><input type="radio" name="theme" value="dark"><span><i class="swatch dark"></i>Dark</span></label>
+        <label><input type="radio" name="theme" value="midnight"><span><i class="swatch midnight"></i>Midnight</span></label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Apps</h2>
+      <div class="apps">
+        <label class="app"><input type="checkbox" data-key="drive"><span><i style="--c:#1fa463"></i>Drive</span></label>
+        <label class="app"><input type="checkbox" data-key="docs"><span><i style="--c:#4285f4"></i>Docs</span></label>
+        <label class="app"><input type="checkbox" data-key="slides"><span><i style="--c:#f4b400"></i>Slides</span></label>
+        <label class="app"><input type="checkbox" data-key="sheets"><span><i style="--c:#0f9d58"></i>Sheets</span></label>
+      </div>
+    </section>
+
+    <section data-needs="docs">
+      <h2>Docs page</h2>
+      <div class="segmented" role="radiogroup" aria-label="Docs page color">
+        <label><input type="radio" name="docPage" value="dark"><span><i class="page dark"></i>Dark</span></label>
+        <label><input type="radio" name="docPage" value="dim"><span><i class="page dim"></i>Dim</span></label>
+        <label><input type="radio" name="docPage" value="paper"><span><i class="page paper"></i>Paper</span></label>
+      </div>
+    </section>
+
+    <section class="options">
+      <label class="row" data-needs="docs slides">
+        <span>Page outline<small>Thin border around pages and slides</small></span>
+        <span class="switch"><input type="checkbox" data-key="pageBorder"><span></span></span>
+      </label>
+      <label class="row" data-needs="sheets">
+        <span>Dark cell grid<small>Off keeps the Sheets grid white</small></span>
+        <span class="switch"><input type="checkbox" data-key="sheetsGrid"><span></span></span>
+      </label>
+      <label class="row">
+        <span>Quick toggle button<small>Pause dark mode in one tab</small></span>
+        <span class="switch"><input type="checkbox" data-key="quickToggle"><span></span></span>
+      </label>
+    </section>
+  </main>
+
+  <footer>Pictures, slides and charts always keep their real colors.</footer>
 
   <script src="popup.js"></script>
 </body>

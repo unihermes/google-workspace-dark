@@ -1,0 +1,188 @@
+/*
+ * Workspace Dark
+ *
+ * The UI is darkened with a CSS filter (invert + 180° hue rotation, so colors
+ * keep their hue, + reduced contrast for soft grays instead of pure black).
+ * Content that must keep its real colors is never put under that filter:
+ *
+ *   body
+ *   ├── menus, toolbars …       ← filtered (dark)
+ *   └── #docs-editor-container  ← contains content: not filtered, transparent
+ *       ├── ruler               ← filtered
+ *       └── .kix-page-paginated ← KEEP: real colors (darkened separately, below)
+ *
+ * The filter goes on the largest subtrees that contain no KEEP content.
+ * Ancestors of KEEP content (the "chain") get no filter and a transparent
+ * background so the dark <body> shows through. Pictures inside the filtered
+ * UI (avatars, file icons, illustrations) are inverted back.
+ *
+ * Pictures inside documents are never filtered:
+ *   Docs    pictures are SVG <image>s in their own layer above the text
+ *           canvas; only the page background and text layers are darkened.
+ *   Slides  slides keep their real colors.
+ *   Sheets  the grid canvas is recolored by page.js as it draws, and
+ *           drawImage() (pictures in cells) is left alone.
+ *   Drive   thumbnails and previews keep their real colors.
+ *
+ * GENERATED FILE: edit src/dark.template.css and run `node tools/build-css.mjs`.
+ * The keep list and the selectors it is repeated in live in that script.
+ */
+
+/* ======================= Theme ======================= */
+
+/* content.js sets --gwd-c (UI contrast), --gwd-pc (Docs page contrast) and
+   --gwd-bg from the chosen theme; these defaults match the "dark" theme. */
+html {
+  --gwd-c: 0.82;
+  --gwd-pc: 0.74;
+  /* What white turns into under --gwd-ui, for unfiltered backgrounds. */
+  --gwd-bg: #171717;
+}
+
+html.gwd-on {
+  --gwd-ui: invert(1) hue-rotate(180deg) contrast(var(--gwd-c));
+  /* Exact inverse of --gwd-ui, for pictures inside the filtered UI. */
+  --gwd-undo: contrast(calc(1 / var(--gwd-c))) hue-rotate(180deg) invert(1);
+  --gwd-page: invert(1) hue-rotate(180deg) contrast(var(--gwd-pc));
+  --gwd-line: color-mix(in srgb, var(--gwd-bg), white 16%);
+  --gwd-thumb: color-mix(in srgb, var(--gwd-bg), white 28%);
+}
+
+html.gwd-on,
+html.gwd-on > body {
+  background-color: var(--gwd-bg) !important;
+  color-scheme: dark;
+  scrollbar-color: var(--gwd-thumb) transparent;
+}
+
+/* =================== Keep / filter =================== */
+
+/* @repeat */
+
+/* The chain: holds content, so not filtered; backgrounds cleared. */
+{{ON}} body :has({{KEEP}}) {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  /* Its scrollbars aren't filtered either; Firefox would draw them light. */
+  scrollbar-color: var(--gwd-thumb) transparent !important;
+}
+
+/* Everything hanging off the chain gets the dark filter. */
+{{ON}} :is(body, body :has({{KEEP}})) > :not(
+  :has({{KEEP}}),
+  {{KEEP}},
+  img, video, picture, #gwd-toggle, script, style, link
+) {
+  filter: var(--gwd-ui) !important;
+}
+
+/* Pictures inside the filtered UI are turned back to their real colors. */
+{{ON}} :is(body, body :has({{KEEP}})) > :not(
+  :has({{KEEP}}),
+  {{KEEP}},
+  img, video, picture, #gwd-toggle
+) :is(img, video, picture, {{MEDIA}}):not(picture > *, {{NOUNDO}}) {
+  filter: var(--gwd-undo) !important;
+}
+/* @end */
+
+/*
+ * Dialog scrims are translucent black; under the filter they'd turn into a
+ * white haze over the whole page. Translucent white inverts back to black.
+ */
+html.gwd-on :is([class*="scrim" i], .modal-dialog-bg, .docs-material-gm-dialog-bg) {
+  background-color: rgb(255 255 255 / 0.55) !important;
+  opacity: 1 !important;
+}
+
+/* ======================= Docs ======================= */
+
+/*
+ * A Docs page is three layers: an SVG with the page background rect, a
+ * canvas with the text, and an SVG with the pictures. The first two are
+ * darkened; the pictures layer is never touched.
+ */
+html.gwd-on.gwd-page-dark :is(.kix-page-paginated, .kix-page-compact) > .kix-canvas-tile-content:first-child rect[fill],
+html.gwd-on.gwd-page-dark :is(.kix-page-paginated, .kix-page-compact) canvas.kix-canvas-tile-content {
+  filter: var(--gwd-page) !important;
+}
+
+html.gwd-on.gwd-page-dark.gwd-border .kix-page-paginated {
+  outline: 1px solid var(--gwd-line) !important;
+  box-shadow: none !important;
+}
+
+/* The text cursor is a black DOM bar over the page. */
+html.gwd-on.gwd-page-dark .kix-cursor-caret {
+  border-color: #e8e8e8 !important;
+}
+
+/* ====================== Slides ====================== */
+
+html.gwd-on.gwd-border.gwd-app-slides :is(.punch-filmstrip-thumbnail, #pages) {
+  outline-color: var(--gwd-line);
+}
+
+/* ====================== Sheets ====================== */
+
+
+/* ================== Quick toggle button ================== */
+
+#gwd-toggle {
+  all: initial;
+  position: fixed;
+  z-index: 2147483000;
+  left: 16px;
+  bottom: 16px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+  background: #262626;
+  box-shadow: 0 0 0 1px #3d3d3d, 0 2px 8px rgb(0 0 0 / 0.35);
+  opacity: 0.55;
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+/* Slides has its own button in the bottom-left corner. */
+html.gwd-app-slides #gwd-toggle {
+  left: auto;
+  right: 20px;
+}
+
+#gwd-toggle:hover,
+#gwd-toggle:focus-visible {
+  opacity: 1;
+}
+
+#gwd-toggle:focus-visible {
+  outline: 2px solid #8ab4f8;
+  outline-offset: 2px;
+}
+
+#gwd-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: #e8e8e8;
+  stroke: #e8e8e8;
+  transition: transform 0.25s;
+}
+
+/* Paused: light button, moon flipped. */
+#gwd-toggle.gwd-paused {
+  background: #fff;
+  box-shadow: 0 0 0 1px #dadce0, 0 2px 8px rgb(0 0 0 / 0.2);
+}
+
+#gwd-toggle.gwd-paused svg {
+  fill: #444;
+  stroke: #444;
+  transform: rotate(180deg);
+}
+
+html:not(.gwd-on) #gwd-toggle:not(.gwd-paused) {
+  display: none;
+}

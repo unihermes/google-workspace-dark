@@ -1,15 +1,25 @@
 # Workspace Dark
 
-A Firefox extension that puts Google Drive, Docs, Slides and Sheets in dark mode, while keeping **Docs pages** and **Slides canvases** white so documents and presentations still look the way they'll print or present.
+A Firefox extension that puts Google Drive, Docs, Slides and Sheets in dark mode, inspired by [DocsAfterDark](https://github.com/waymondrang/docsafterdark) (which only covers Docs). Pictures are never inverted, in any of the four apps.
 
-| App    | Dark UI | Content                                        |
-|--------|---------|------------------------------------------------|
-| Drive  | ✓       | thumbnails and avatars keep their real colors  |
-| Docs   | ✓       | pages stay white                               |
-| Slides | ✓       | slides and filmstrip thumbnails stay white     |
-| Sheets | ✓       | cell grid dark (optional), charts keep their real colors |
+| App    | UI   | Content                                                                 |
+|--------|------|-------------------------------------------------------------------------|
+| Drive  | dark | thumbnails, previews, file icons and avatars keep their real colors     |
+| Docs   | dark | pages dark (or dim, or white "paper"); pictures in the document untouched |
+| Slides | dark | slides and filmstrip keep their real colors                             |
+| Sheets | dark | cell grid dark (optional); pictures in cells, charts and images untouched |
 
-Everything can be toggled per app from the toolbar button.
+## Features
+
+- **Themes:** *Dark* (soft grays, like DocsAfterDark's default) and *Midnight* (true black).
+- **Docs page:** *Dark*, *Dim* (a lighter gray page) or *Paper* (white, as it prints).
+- **Per-app switches** for Drive, Docs, Slides and Sheets, plus a master switch.
+- **Dark cell grid** for Sheets, with cell colors kept recognizable; switch it off to keep the grid white.
+- **Page outline** around Docs pages.
+- **Quick toggle:** a small round button in the corner (bottom-left; bottom-right in Slides) pauses dark mode in that tab only. Hide it from the popup.
+- Dark mode pauses while something is fullscreen (Slides **Present**, videos).
+
+Everything is set from the toolbar popup.
 
 ## Install
 
@@ -31,24 +41,41 @@ Firefox only installs signed extensions permanently. Either:
   and install the `.xpi` it produces from `web-ext-artifacts/`.
 - **Firefox Developer Edition / Nightly:** set `xpinstall.signatures.required` to `false` in `about:config`, then `npx web-ext build` and install the `.zip`.
 
+Requires Firefox 128 or later (page-world content scripts).
+
+Turn off other dark-mode extensions (DocsAfterDark, Dark Reader) for `docs.google.com` and `drive.google.com`: two dark modes stack and flip colors back.
+
 ## How it works
 
-`dark.css` inverts the whole page (with a 180° hue rotation so colors keep their hue), then inverts back the things that should keep their real colors: images, video, Docs pages, Slides canvases and Sheets charts. Because it relies on a few container selectors rather than restyling every part of Google's UI, it survives most of Google's updates.
+**UI.** The interface is darkened with a CSS filter (`invert` + 180° `hue-rotate` so colors keep their hue, + reduced `contrast` for soft grays). Content that must keep its real colors is never put under that filter: the filter goes on the largest parts of the page that contain none of it, and the containers that do hold it get no filter and a transparent background. Pictures inside the filtered UI (avatars, file icons, Drive thumbnails) are inverted back. Dialog scrims are adjusted so they still dim the page instead of turning into a white haze.
 
-If Google renames a container and, say, Docs pages turn dark, the selector to update is in the matching section of `dark.css`:
+**Docs.** A Docs page is three layers: an SVG with the page background, a canvas with the text, and an SVG with the pictures. Only the first two are darkened, so pictures in the document are drawn exactly as they are.
 
-- Docs pages: `.kix-page-paginated`, `.kix-page`, `.kix-page-compact`
-- Slides: `#workspace-container svg`, `.punch-filmstrip-thumbnail`, `.punch-viewer-container`
-- Sheets: `#waffle-grid-container`, `.waffle-embedded-object-overlay`
+**Sheets.** The grid is a single canvas, and pictures placed in cells are drawn into that same canvas, so a filter can't be used without inverting them. Instead `page.js` runs in the page's own JavaScript world and passes every fill and stroke color the grid sets through the same math as the UI filter, leaving `drawImage()` (the pictures) alone. When a setting changes, it makes Sheets repaint the grid by reporting a viewport one pixel narrower around a `resize` event.
 
-Dark mode pauses while something is fullscreen (Slides **Present**, videos), since fullscreen content is drawn outside the page filter.
+**Slides and Drive** keep slides, the filmstrip, and previews out of the filter.
+
+Settings are cached in the site's `localStorage` so a page loads straight into the right mode instead of waiting for extension storage.
+
+### If Google changes its markup
+
+The list of containers that keep their real colors lives in `tools/build-css.mjs` (`KEEP`). If, say, slides or Docs pages come out inverted after a Google update, fix the selector there and rebuild:
+
+```sh
+node tools/build-css.mjs   # writes dark.css from src/dark.template.css
+```
+
+`dark.css` is generated: edit `src/dark.template.css` instead.
 
 ## Files
 
 ```
-manifest.json     extension manifest (MV3)
-content.js        detects the app and toggles classes on <html>
-dark.css          the dark theme
-popup/            toolbar popup with the toggles
+manifest.json            extension manifest (MV3)
+content.js               detects the app, applies settings as classes on <html>, quick toggle
+page.js                  Sheets grid recoloring (runs in the page's world)
+dark.css                 generated stylesheet
+src/dark.template.css    stylesheet source
+tools/build-css.mjs      builds dark.css (expands the KEEP selector lists)
+popup/                   toolbar popup
 icons/icon.svg
 ```

@@ -1,0 +1,71 @@
+// Builds dark.css from src/dark.template.css.
+//
+// The "keep" selectors (content that must keep its real colors) have to be
+// repeated inside several :has() rules, and once more for the light Sheets
+// grid variant. Writing them out by hand let the copies drift apart, so the
+// lists live here and the section between /* @repeat */ and /* @end */ is
+// emitted once per variant.
+//
+//   node tools/build-css.mjs
+
+import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+// Content that keeps its real colors. Inside :has() a descendant selector
+// like "#a b" only matches when #a is itself below the tested element, so
+// "b:is(#a *)" is used instead. If Google renames a container and,
+// say, Docs pages or slides come out inverted, update it here.
+const KEEP = [
+  // Docs: pages (paginated canvas, pageless, legacy DOM)
+  ".kix-page-paginated", ".kix-page-compact", ".kix-page",
+  // Slides: editing canvas, filmstrip, viewer and presenter
+  "#pages", ".punch-viewer-svgpage-svgcontainer",
+  ".punch-filmstrip-thumbnail", ".punch-viewer-container",
+  ".punch-present-iframe", ".punch-full-screen-element",
+  // Sheets: the grid canvas (recolored by page.js), charts, images over cells
+  "canvas:is(#waffle-grid-container *)",
+  ".waffle-objwrap-gvizchart", ".waffle-embedded-object-overlay",
+  ".waffle-borderless-embedded-object-overlay",
+  // Drive: thumbnails and file previews
+  "[data-gwd-keep]",
+  // Video
+  "iframe[src*='youtube']",
+];
+
+// Extra keep when the Sheets grid is left light: the whole grid, with its
+// selection and cell editor, stays as Google draws it.
+const KEEP_LIGHT_GRID = ["#waffle-grid-container"];
+
+// Media inside the filtered UI that is inverted back (besides img/video/picture).
+const MEDIA = ["svg image", "[style*='background-image: url(\"https://lh3.googleusercontent']"];
+
+// Pictures inside the filtered UI that should stay inverted: monochrome icons
+// drawn as images, which would otherwise come out black on the dark UI.
+const NOUNDO = ["img[src*='/icons/'][src$='.svg']", "img[src^='data:image/svg']"];
+
+const variants = [
+  { on: "html.gwd-on:not(.gwd-grid-light)", keep: KEEP },
+  { on: "html.gwd-on.gwd-grid-light", keep: [...KEEP_LIGHT_GRID, ...KEEP] },
+];
+
+const list = (items, indent) => items.join(`,\n${indent}`);
+
+const template = readFileSync(join(root, "src/dark.template.css"), "utf8");
+const css = template.replace(/\/\* @repeat \*\/\n([\s\S]*?)\/\* @end \*\/\n/, (_, section) =>
+  variants
+    .map(({ on, keep }) =>
+      section
+        .replaceAll("{{ON}}", on)
+        .replace(/^( *)(.*)\{\{KEEP\}\}/gm, (_m, indent, before) => `${indent}${before}${list(keep, indent + "  ")}`)
+        .replaceAll("{{MEDIA}}", list(MEDIA, ""))
+        .replaceAll("{{NOUNDO}}", list(NOUNDO, "")),
+    )
+    .join("\n"),
+);
+
+if (/\{\{\w+\}\}/.test(css)) throw new Error("unexpanded placeholder in dark.css");
+writeFileSync(join(root, "dark.css"), css);
+console.log(`dark.css: ${css.length} bytes`);

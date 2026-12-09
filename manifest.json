@@ -1,13 +1,15 @@
 {
   "manifest_version": 3,
   "name": "Workspace Dark",
-  "version": "1.0.0",
-  "description": "Dark mode for Google Drive, Docs, Slides and Sheets — keeps Docs pages and Slides canvases white for readability.",
+  "version": "2.0.0",
+  "description": "Dark mode for Google Drive, Docs, Slides and Sheets, with dark document pages and pictures that keep their real colors.",
   "icons": {
     "48": "icons/icon.svg",
     "96": "icons/icon.svg"
   },
-  "permissions": ["storage"],
+  "permissions": [
+    "storage"
+  ],
   "host_permissions": [
     "https://drive.google.com/*",
     "https://docs.google.com/*"
@@ -20,9 +22,23 @@
         "https://docs.google.com/presentation/*",
         "https://docs.google.com/spreadsheets/*"
       ],
-      "js": ["content.js"],
-      "css": ["dark.css"],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "dark.css"
+      ],
       "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://docs.google.com/spreadsheets/*"
+      ],
+      "js": [
+        "page.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
     }
   ],
   "action": {
