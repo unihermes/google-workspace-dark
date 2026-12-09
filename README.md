@@ -47,35 +47,29 @@ Turn off other dark-mode extensions (DocsAfterDark, Dark Reader) for `docs.googl
 
 ## How it works
 
-**UI.** The interface is darkened with a CSS filter (`invert` + 180° `hue-rotate` so colors keep their hue, + reduced `contrast` for soft grays). Content that must keep its real colors is never put under that filter: the filter goes on the largest parts of the page that contain none of it, and the containers that do hold it get no filter and a transparent background. Pictures inside the filtered UI (avatars, file icons, Drive thumbnails) are inverted back. Dialog scrims are adjusted so they still dim the page instead of turning into a white haze.
+**UI.** The interface is recolored, not filtered. `recolor.js` reads the page's stylesheets and adds a copy of every rule that sets a color (backgrounds, text, borders, SVG fills, CSS variables), with each color passed through the same math as `invert` + 180° `hue-rotate` + reduced `contrast`: white becomes soft dark gray, dark text becomes light, and colors keep their hue. The copies keep their original selectors and come after every page stylesheet, so each one wins exactly where its original did. Since nothing is filtered, pictures, logos, file icons, avatars, thumbnails and previews are never touched. Monochrome icons drawn as images (Docs' gray icon sprites, Material icons named `black-24dp`) are the exception: an image can't be recolored, so those are inverted. Dialog backdrops keep their dark color so they still dim the page. Stylesheets from `www.gstatic.com` (the Google bar) can't be read by the page, so `background.js` fetches them.
 
 **Docs.** A Docs page is three layers: an SVG with the page background, a canvas with the text, and an SVG with the pictures. Only the first two are darkened, so pictures in the document are drawn exactly as they are.
 
-**Sheets.** The grid is a single canvas, and pictures placed in cells are drawn into that same canvas, so a filter can't be used without inverting them. Instead `page.js` runs in the page's own JavaScript world and passes every fill and stroke color the grid sets through the same math as the UI filter, leaving `drawImage()` (the pictures) alone. When a setting changes, it makes Sheets repaint the grid by reporting a viewport one pixel narrower around a `resize` event.
+**Sheets.** The grid is a single canvas, and pictures placed in cells are drawn into that same canvas, so a filter can't be used without inverting them. Instead `page.js` runs in the page's own JavaScript world and passes every fill and stroke color the grid sets through the same color math, leaving `drawImage()` (the pictures) alone. When a setting changes, it makes Sheets repaint the grid by reporting a viewport one pixel narrower around a `resize` event.
 
-**Slides and Drive** keep slides, the filmstrip, and previews out of the filter.
+**Slides and Drive.** Slides are drawn as SVG with their colors in attributes, which recoloring doesn't touch. Drive's file viewer is a frame Google already draws dark, and the extension doesn't run in it. The sharing dialog is a frame too; the extension runs inside it.
 
-Settings are cached in the site's `localStorage` so a page loads straight into the right mode instead of waiting for extension storage.
+Settings are cached in the site's `localStorage` so a page loads straight into the right mode instead of waiting for extension storage. The first recolor pass runs as soon as the main stylesheet has loaded, before the first paint.
 
 ### If Google changes its markup
 
-The list of containers that keep their real colors lives in `tools/build-css.mjs` (`KEEP`). If, say, slides or Docs pages come out inverted after a Google update, fix the selector there and rebuild:
-
-```sh
-node tools/build-css.mjs   # writes dark.css from src/dark.template.css
-```
-
-`dark.css` is generated: edit `src/dark.template.css` instead.
+Recoloring follows Google's stylesheets, so it doesn't depend on class names. The few that matter are in `recolor.js` (`CONTENT`: Docs page internals that follow the page setting; `SCRIM`: dialog backdrops; `ICON_IMAGE`: which images are monochrome icons) and in `dark.css` (the Docs page layers).
 
 ## Files
 
 ```
 manifest.json            extension manifest (MV3)
+recolor.js               recolors the interface from the page's stylesheets
 content.js               detects the app, applies settings as classes on <html>, quick toggle
+background.js            fetches cross-origin stylesheets for recolor.js
 page.js                  Sheets grid recoloring (runs in the page's world)
-dark.css                 generated stylesheet
-src/dark.template.css    stylesheet source
-tools/build-css.mjs      builds dark.css (expands the KEEP selector lists)
+dark.css                 Docs pages, icon images, frames, quick toggle
 popup/                   toolbar popup
 icons/icon.svg
 ```

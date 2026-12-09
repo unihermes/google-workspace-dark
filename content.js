@@ -1,6 +1,6 @@
 // Decides which app this tab is, then toggles classes on <html>.
-// The styling lives in dark.css and is scoped to these classes; the Sheets
-// grid is recolored by page.js, which reads the same classes.
+// recolor.js (the interface), dark.css (Docs pages, icons) and page.js (the
+// Sheets grid) all read these classes.
 
 (() => {
   const DEFAULTS = {
@@ -30,6 +30,9 @@
 
   function detectApp() {
     const { hostname, pathname } = location;
+    // The sharing dialog is a frame of its own, in Docs as in Drive; it
+    // follows the Drive switch.
+    if (pathname.startsWith("/drivesharing/")) return "drive";
     if (hostname === "drive.google.com") return "drive";
     if (pathname.startsWith("/document/")) return "docs";
     if (pathname.startsWith("/presentation/")) return "slides";
@@ -67,6 +70,7 @@
     const theme = THEMES[current.theme] ? current.theme : "dark";
     return {
       [`gwd-app-${app}`]: true,
+      "gwd-frame": window !== window.top,
       "gwd-on": on,
       "gwd-midnight": theme === "midnight",
       "gwd-page-dark": app === "docs" && current.docPage !== "paper",
@@ -104,7 +108,7 @@
   let button = null;
 
   function updateButton() {
-    const show = current.enabled && current[app] && current.quickToggle;
+    const show = current.enabled && current[app] && current.quickToggle && window === window.top;
     if (!show) {
       button?.remove();
       return;
@@ -130,57 +134,9 @@
     button.setAttribute("aria-label", label);
   }
 
-  // ---- popup hosts ---------------------------------------------------------
-  //
-  // The dark filter makes an element the containing block of its absolute and
-  // fixed descendants. Menus are often absolutely positioned (in page
-  // coordinates) inside an empty wrapper appended at the end of <body>, which
-  // sits below the app. Filtered, that wrapper becomes the menu's origin: the
-  // menu lands a screen too low and the page scrolls away to reach it (Drive's
-  // right-click menu). Such wrappers are pinned to the page origin instead.
-
-  const HOST = "data-gwd-host";
-  const outOfFlow = new Set(["absolute", "fixed"]);
-
-  function checkHost(el) {
-    if (!(el instanceof HTMLElement) || el.id === "gwd-toggle") return;
-    const kids = el.children;
-    if (!kids.length) return;
-    const s = getComputedStyle(el);
-    if (s.display === "none" || (s.position !== "static" && !el.hasAttribute(HOST))) return;
-    for (const k of kids) {
-      const ks = getComputedStyle(k);
-      if (ks.display !== "none" && !outOfFlow.has(ks.position)) return el.removeAttribute(HOST);
-    }
-    el.setAttribute(HOST, "");
-  }
-
-  const hostObserver = new MutationObserver((records) => {
-    for (const r of records) {
-      if (r.target === document.body) {
-        for (const n of r.addedNodes) watchChild(n);
-      } else {
-        checkHost(r.target);
-      }
-    }
-  });
-
-  function watchChild(el) {
-    if (!(el instanceof HTMLElement)) return;
-    hostObserver.observe(el, { childList: true });
-    checkHost(el);
-  }
-
-  function watchBody() {
-    hostObserver.observe(document.body, { childList: true });
-    for (const el of document.body.children) watchChild(el);
-  }
-
   apply();
   load();
 
-  if (document.body) watchBody();
-  else document.addEventListener("DOMContentLoaded", watchBody);
   document.addEventListener("DOMContentLoaded", updateButton);
   document.addEventListener("fullscreenchange", apply);
 

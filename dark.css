@@ -1,31 +1,18 @@
 /*
  * Workspace Dark
  *
- * The UI is darkened with a CSS filter (invert + 180° hue rotation, so colors
- * keep their hue, + reduced contrast for soft grays instead of pure black).
- * Content that must keep its real colors is never put under that filter:
+ * The interface is recolored by recolor.js, which adds a dark copy of every
+ * color in the page's stylesheets. Nothing is filtered, so pictures, logos,
+ * file icons, thumbnails and previews keep their real colors.
  *
- *   body
- *   ├── menus, toolbars …       ← filtered (dark)
- *   └── #docs-editor-container  ← contains content: not filtered, transparent
- *       ├── ruler               ← filtered
- *       └── .kix-page-paginated ← KEEP: real colors (darkened separately, below)
- *
- * The filter goes on the largest subtrees that contain no KEEP content.
- * Ancestors of KEEP content (the "chain") get no filter and a transparent
- * background so the dark <body> shows through. Pictures inside the filtered
- * UI (avatars, file icons, illustrations) are inverted back.
- *
- * Pictures inside documents are never filtered:
- *   Docs    pictures are SVG <image>s in their own layer above the text
- *           canvas; only the page background and text layers are darkened.
- *   Slides  slides keep their real colors.
- *   Sheets  the grid canvas is recolored by page.js as it draws, and
- *           drawImage() (pictures in cells) is left alone.
- *   Drive   thumbnails and previews keep their real colors.
- *
- * GENERATED FILE: edit src/dark.template.css and run `node tools/build-css.mjs`.
- * The keep list and the selectors it is repeated in live in that script.
+ * This file only covers what stylesheets don't:
+ *   - the page background before the first recolor pass,
+ *   - Docs pages (dark, dim or paper), whose background and text are drawn
+ *     in an SVG and a canvas,
+ *   - monochrome icons drawn as images (black glyphs, inverted to light),
+ *   - frames from other Google sites the extension doesn't run in,
+ *   - the quick toggle button.
+ * The Sheets grid is recolored by page.js as it is drawn.
  */
 
 /* ======================= Theme ======================= */
@@ -35,14 +22,12 @@
 html {
   --gwd-c: 0.82;
   --gwd-pc: 0.74;
-  /* What white turns into under --gwd-ui, for unfiltered backgrounds. */
+  /* What white turns into in the dark theme. */
   --gwd-bg: #171717;
 }
 
 html.gwd-on {
   --gwd-ui: invert(1) hue-rotate(180deg) contrast(var(--gwd-c));
-  /* Exact inverse of --gwd-ui, for pictures inside the filtered UI. */
-  --gwd-undo: contrast(calc(1 / var(--gwd-c))) hue-rotate(180deg) invert(1);
   --gwd-page: invert(1) hue-rotate(180deg) contrast(var(--gwd-pc));
   --gwd-line: color-mix(in srgb, var(--gwd-bg), white 16%);
   --gwd-thumb: color-mix(in srgb, var(--gwd-bg), white 28%);
@@ -50,311 +35,40 @@ html.gwd-on {
 
 html.gwd-on,
 html.gwd-on > body {
-  background-color: var(--gwd-bg) !important;
   color-scheme: dark;
   scrollbar-color: var(--gwd-thumb) transparent;
 }
 
-/* =================== Keep / filter =================== */
-
-
-/* The chain: holds content, so not filtered; backgrounds cleared. */
-html.gwd-on:not(.gwd-grid-light) body :has(.kix-page-paginated,
-  .kix-page-compact,
-  .kix-page,
-  #pages,
-  .punch-viewer-svgpage-svgcontainer,
-  .punch-filmstrip-thumbnail,
-  .punch-viewer-container,
-  .punch-present-iframe,
-  .punch-full-screen-element,
-  canvas:is(#waffle-grid-container *),
-  .waffle-objwrap-gvizchart,
-  .waffle-embedded-object-overlay,
-  .waffle-borderless-embedded-object-overlay,
-  [data-gwd-keep],
-  iframe[src*='youtube']) {
-  background-color: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
-  /* Its scrollbars aren't filtered either; Firefox would draw them light. */
-  scrollbar-color: var(--gwd-thumb) transparent !important;
+/* Frames (the sharing dialog) stay see-through over the page. */
+html.gwd-on:not(.gwd-frame),
+html.gwd-on:not(.gwd-frame) > body {
+  background-color: var(--gwd-bg) !important;
 }
 
-/* Everything hanging off the chain gets the dark filter. */
-html.gwd-on:not(.gwd-grid-light) :is(body, body :has(.kix-page-paginated,
-  .kix-page-compact,
-  .kix-page,
-  #pages,
-  .punch-viewer-svgpage-svgcontainer,
-  .punch-filmstrip-thumbnail,
-  .punch-viewer-container,
-  .punch-present-iframe,
-  .punch-full-screen-element,
-  canvas:is(#waffle-grid-container *),
-  .waffle-objwrap-gvizchart,
-  .waffle-embedded-object-overlay,
-  .waffle-borderless-embedded-object-overlay,
-  [data-gwd-keep],
-  iframe[src*='youtube'])) > :not(
-  :has(.kix-page-paginated,
-    .kix-page-compact,
-    .kix-page,
-    #pages,
-    .punch-viewer-svgpage-svgcontainer,
-    .punch-filmstrip-thumbnail,
-    .punch-viewer-container,
-    .punch-present-iframe,
-    .punch-full-screen-element,
-    canvas:is(#waffle-grid-container *),
-    .waffle-objwrap-gvizchart,
-    .waffle-embedded-object-overlay,
-    .waffle-borderless-embedded-object-overlay,
-    [data-gwd-keep],
-    iframe[src*='youtube']),
-  .kix-page-paginated,
-    .kix-page-compact,
-    .kix-page,
-    #pages,
-    .punch-viewer-svgpage-svgcontainer,
-    .punch-filmstrip-thumbnail,
-    .punch-viewer-container,
-    .punch-present-iframe,
-    .punch-full-screen-element,
-    canvas:is(#waffle-grid-container *),
-    .waffle-objwrap-gvizchart,
-    .waffle-embedded-object-overlay,
-    .waffle-borderless-embedded-object-overlay,
-    [data-gwd-keep],
-    iframe[src*='youtube'],
-  :has(iframe[src*='drive.google.com/viewer']),
-  img, video, picture, [class*="scrim" i]:empty, #gwd-toggle, script, style, link
+/* ================ Icons drawn as images ================ */
+
+/* Black glyphs (Material icons as PNG/SVG files) would vanish on the dark
+   background; they are inverted. Colored pictures and logos are not listed
+   here and stay untouched. */
+html.gwd-on :is(
+  img[src*='/icons/'][src$='.svg'],
+  img[src^='data:image/svg'],
+  img[src*='black-24dp'], img[src*='black-18dp'], img[src*='black-20dp'],
+  [style*='black-24dp'], [style*='black-18dp'], [style*='black-20dp']
 ) {
   filter: var(--gwd-ui) !important;
 }
 
-/* Pictures inside the filtered UI are turned back to their real colors. */
-html.gwd-on:not(.gwd-grid-light) :is(body, body :has(.kix-page-paginated,
-  .kix-page-compact,
-  .kix-page,
-  #pages,
-  .punch-viewer-svgpage-svgcontainer,
-  .punch-filmstrip-thumbnail,
-  .punch-viewer-container,
-  .punch-present-iframe,
-  .punch-full-screen-element,
-  canvas:is(#waffle-grid-container *),
-  .waffle-objwrap-gvizchart,
-  .waffle-embedded-object-overlay,
-  .waffle-borderless-embedded-object-overlay,
-  [data-gwd-keep],
-  iframe[src*='youtube'])) > :not(
-  :has(.kix-page-paginated,
-    .kix-page-compact,
-    .kix-page,
-    #pages,
-    .punch-viewer-svgpage-svgcontainer,
-    .punch-filmstrip-thumbnail,
-    .punch-viewer-container,
-    .punch-present-iframe,
-    .punch-full-screen-element,
-    canvas:is(#waffle-grid-container *),
-    .waffle-objwrap-gvizchart,
-    .waffle-embedded-object-overlay,
-    .waffle-borderless-embedded-object-overlay,
-    [data-gwd-keep],
-    iframe[src*='youtube']),
-  .kix-page-paginated,
-    .kix-page-compact,
-    .kix-page,
-    #pages,
-    .punch-viewer-svgpage-svgcontainer,
-    .punch-filmstrip-thumbnail,
-    .punch-viewer-container,
-    .punch-present-iframe,
-    .punch-full-screen-element,
-    canvas:is(#waffle-grid-container *),
-    .waffle-objwrap-gvizchart,
-    .waffle-embedded-object-overlay,
-    .waffle-borderless-embedded-object-overlay,
-    [data-gwd-keep],
-    iframe[src*='youtube'],
-  :has(iframe[src*='drive.google.com/viewer']),
-  img, video, picture, [class*="scrim" i]:empty, #gwd-toggle
-) :is(img, video, picture, svg image,
-[style*='background-image: url("https://lh3.googleusercontent'],
-svg:has([fill='white' i], [fill='#fff' i], [fill='#ffffff' i], [fill^='url(#']),
-.docs-branding-icon-img,
-[style*='/companion/icon_assets/'],
-[style*='/productlogos/'], [class*="scrim" i]:empty):not(picture > *, img[src*='/icons/'][src$='.svg'],
-img[src^='data:image/svg']) {
-  filter: var(--gwd-undo) !important;
-}
+/* ============ Frames from other Google sites ============ */
 
-
-/* The chain: holds content, so not filtered; backgrounds cleared. */
-html.gwd-on.gwd-grid-light body :has(#waffle-grid-container,
-  .kix-page-paginated,
-  .kix-page-compact,
-  .kix-page,
-  #pages,
-  .punch-viewer-svgpage-svgcontainer,
-  .punch-filmstrip-thumbnail,
-  .punch-viewer-container,
-  .punch-present-iframe,
-  .punch-full-screen-element,
-  canvas:is(#waffle-grid-container *),
-  .waffle-objwrap-gvizchart,
-  .waffle-embedded-object-overlay,
-  .waffle-borderless-embedded-object-overlay,
-  [data-gwd-keep],
-  iframe[src*='youtube']) {
-  background-color: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
-  /* Its scrollbars aren't filtered either; Firefox would draw them light. */
-  scrollbar-color: var(--gwd-thumb) transparent !important;
-}
-
-/* Everything hanging off the chain gets the dark filter. */
-html.gwd-on.gwd-grid-light :is(body, body :has(#waffle-grid-container,
-  .kix-page-paginated,
-  .kix-page-compact,
-  .kix-page,
-  #pages,
-  .punch-viewer-svgpage-svgcontainer,
-  .punch-filmstrip-thumbnail,
-  .punch-viewer-container,
-  .punch-present-iframe,
-  .punch-full-screen-element,
-  canvas:is(#waffle-grid-container *),
-  .waffle-objwrap-gvizchart,
-  .waffle-embedded-object-overlay,
-  .waffle-borderless-embedded-object-overlay,
-  [data-gwd-keep],
-  iframe[src*='youtube'])) > :not(
-  :has(#waffle-grid-container,
-    .kix-page-paginated,
-    .kix-page-compact,
-    .kix-page,
-    #pages,
-    .punch-viewer-svgpage-svgcontainer,
-    .punch-filmstrip-thumbnail,
-    .punch-viewer-container,
-    .punch-present-iframe,
-    .punch-full-screen-element,
-    canvas:is(#waffle-grid-container *),
-    .waffle-objwrap-gvizchart,
-    .waffle-embedded-object-overlay,
-    .waffle-borderless-embedded-object-overlay,
-    [data-gwd-keep],
-    iframe[src*='youtube']),
-  #waffle-grid-container,
-    .kix-page-paginated,
-    .kix-page-compact,
-    .kix-page,
-    #pages,
-    .punch-viewer-svgpage-svgcontainer,
-    .punch-filmstrip-thumbnail,
-    .punch-viewer-container,
-    .punch-present-iframe,
-    .punch-full-screen-element,
-    canvas:is(#waffle-grid-container *),
-    .waffle-objwrap-gvizchart,
-    .waffle-embedded-object-overlay,
-    .waffle-borderless-embedded-object-overlay,
-    [data-gwd-keep],
-    iframe[src*='youtube'],
-  :has(iframe[src*='drive.google.com/viewer']),
-  img, video, picture, [class*="scrim" i]:empty, #gwd-toggle, script, style, link
+/* The account menu and contact cards are pages the extension doesn't run
+   in; they get the filter instead. (The sharing dialog is recolored: the
+   extension runs inside it.) */
+html.gwd-on iframe:is(
+  [src*='ogs.google.com'],
+  [src*='contacts.google.com']
 ) {
   filter: var(--gwd-ui) !important;
-}
-
-/* Pictures inside the filtered UI are turned back to their real colors. */
-html.gwd-on.gwd-grid-light :is(body, body :has(#waffle-grid-container,
-  .kix-page-paginated,
-  .kix-page-compact,
-  .kix-page,
-  #pages,
-  .punch-viewer-svgpage-svgcontainer,
-  .punch-filmstrip-thumbnail,
-  .punch-viewer-container,
-  .punch-present-iframe,
-  .punch-full-screen-element,
-  canvas:is(#waffle-grid-container *),
-  .waffle-objwrap-gvizchart,
-  .waffle-embedded-object-overlay,
-  .waffle-borderless-embedded-object-overlay,
-  [data-gwd-keep],
-  iframe[src*='youtube'])) > :not(
-  :has(#waffle-grid-container,
-    .kix-page-paginated,
-    .kix-page-compact,
-    .kix-page,
-    #pages,
-    .punch-viewer-svgpage-svgcontainer,
-    .punch-filmstrip-thumbnail,
-    .punch-viewer-container,
-    .punch-present-iframe,
-    .punch-full-screen-element,
-    canvas:is(#waffle-grid-container *),
-    .waffle-objwrap-gvizchart,
-    .waffle-embedded-object-overlay,
-    .waffle-borderless-embedded-object-overlay,
-    [data-gwd-keep],
-    iframe[src*='youtube']),
-  #waffle-grid-container,
-    .kix-page-paginated,
-    .kix-page-compact,
-    .kix-page,
-    #pages,
-    .punch-viewer-svgpage-svgcontainer,
-    .punch-filmstrip-thumbnail,
-    .punch-viewer-container,
-    .punch-present-iframe,
-    .punch-full-screen-element,
-    canvas:is(#waffle-grid-container *),
-    .waffle-objwrap-gvizchart,
-    .waffle-embedded-object-overlay,
-    .waffle-borderless-embedded-object-overlay,
-    [data-gwd-keep],
-    iframe[src*='youtube'],
-  :has(iframe[src*='drive.google.com/viewer']),
-  img, video, picture, [class*="scrim" i]:empty, #gwd-toggle
-) :is(img, video, picture, svg image,
-[style*='background-image: url("https://lh3.googleusercontent'],
-svg:has([fill='white' i], [fill='#fff' i], [fill='#ffffff' i], [fill^='url(#']),
-.docs-branding-icon-img,
-[style*='/companion/icon_assets/'],
-[style*='/productlogos/'], [class*="scrim" i]:empty):not(picture > *, img[src*='/icons/'][src$='.svg'],
-img[src^='data:image/svg']) {
-  filter: var(--gwd-undo) !important;
-}
-
-/*
- * Wrappers that hold only floating menus/popups (marked by content.js): the
- * filter makes them the popups' containing block, so they sit at the page
- * origin, where the popups' coordinates are measured from.
- */
-html.gwd-on [data-gwd-host] {
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-}
-
-/*
- * Dialog scrims are translucent black; under the filter they'd turn into a
- * white haze over the whole page. Generic scrims (SCRIM in the build script) are kept
- * out of the filter, or inverted back inside it, like pictures: a black scrim
- * stays black and an invisible one (menus add a transparent full-screen layer
- * to catch outside clicks) stays invisible. Their opacity is never touched.
- * Docs' own dialog backgrounds are only present while a dialog is open.
- */
-html.gwd-on :is(.modal-dialog-bg, .docs-material-gm-dialog-bg) {
-  background-color: rgb(255 255 255 / 0.55) !important;
-  opacity: 1 !important;
 }
 
 /* ======================= Docs ======================= */
@@ -384,9 +98,6 @@ html.gwd-on.gwd-page-dark .kix-cursor-caret {
 html.gwd-on.gwd-border.gwd-app-slides :is(.punch-filmstrip-thumbnail, #pages) {
   outline-color: var(--gwd-line);
 }
-
-/* ====================== Sheets ====================== */
-
 
 /* ================== Quick toggle button ================== */
 
