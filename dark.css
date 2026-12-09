@@ -127,6 +127,7 @@ html.gwd-on:not(.gwd-grid-light) :is(body, body :has(.kix-page-paginated,
     .waffle-borderless-embedded-object-overlay,
     [data-gwd-keep],
     iframe[src*='youtube'],
+  :has(iframe[src*='drive.google.com/viewer']),
   img, video, picture, [class*="scrim" i]:empty, #gwd-toggle, script, style, link
 ) {
   filter: var(--gwd-ui) !important;
@@ -178,6 +179,7 @@ html.gwd-on:not(.gwd-grid-light) :is(body, body :has(.kix-page-paginated,
     .waffle-borderless-embedded-object-overlay,
     [data-gwd-keep],
     iframe[src*='youtube'],
+  :has(iframe[src*='drive.google.com/viewer']),
   img, video, picture, [class*="scrim" i]:empty, #gwd-toggle
 ) :is(img, video, picture, svg image,
 [style*='background-image: url("https://lh3.googleusercontent'], [class*="scrim" i]:empty):not(picture > *, img[src*='/icons/'][src$='.svg'],
@@ -259,6 +261,7 @@ html.gwd-on.gwd-grid-light :is(body, body :has(#waffle-grid-container,
     .waffle-borderless-embedded-object-overlay,
     [data-gwd-keep],
     iframe[src*='youtube'],
+  :has(iframe[src*='drive.google.com/viewer']),
   img, video, picture, [class*="scrim" i]:empty, #gwd-toggle, script, style, link
 ) {
   filter: var(--gwd-ui) !important;
@@ -313,11 +316,24 @@ html.gwd-on.gwd-grid-light :is(body, body :has(#waffle-grid-container,
     .waffle-borderless-embedded-object-overlay,
     [data-gwd-keep],
     iframe[src*='youtube'],
+  :has(iframe[src*='drive.google.com/viewer']),
   img, video, picture, [class*="scrim" i]:empty, #gwd-toggle
 ) :is(img, video, picture, svg image,
 [style*='background-image: url("https://lh3.googleusercontent'], [class*="scrim" i]:empty):not(picture > *, img[src*='/icons/'][src$='.svg'],
 img[src^='data:image/svg']) {
   filter: var(--gwd-undo) !important;
+}
+
+/*
+ * Wrappers that hold only floating menus/popups (marked by content.js): the
+ * filter makes them the popups' containing block, so they sit at the page
+ * origin, where the popups' coordinates are measured from.
+ */
+html.gwd-on [data-gwd-host] {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
 }
 
 /*

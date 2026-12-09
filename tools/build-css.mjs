@@ -46,6 +46,12 @@ const MEDIA = ["svg image", "[style*='background-image: url(\"https://lh3.google
 // drawn as images, which would otherwise come out black on the dark UI.
 const NOUNDO = ["img[src*='/icons/'][src$='.svg']", "img[src^='data:image/svg']"];
 
+// Overlays that Google already draws dark, kept whole and unfiltered: Drive's
+// file viewer (PDFs, images, videos...) is a full-screen iframe with its own
+// dark toolbar over a black backdrop; filtered, the backdrop turned into a
+// light haze and the file itself came out inverted.
+const WHOLE = [":has(iframe[src*='drive.google.com/viewer'])"];
+
 // Translucent full-screen layers behind dialogs and menus: kept at their real
 // colors (black stays black, transparent stays transparent) instead of being
 // inverted into a white haze. Only empty ones, so nothing inside goes light.
@@ -67,7 +73,8 @@ const css = template.replace(/\/\* @repeat \*\/\n([\s\S]*?)\/\* @end \*\/\n/, (_
         .replace(/^( *)(.*)\{\{KEEP\}\}/gm, (_m, indent, before) => `${indent}${before}${list(keep, indent + "  ")}`)
         .replaceAll("{{MEDIA}}", list(MEDIA, ""))
         .replaceAll("{{NOUNDO}}", list(NOUNDO, ""))
-        .replaceAll("{{SCRIM}}", list(SCRIM, "")),
+        .replaceAll("{{SCRIM}}", list(SCRIM, ""))
+        .replaceAll("{{WHOLE}}", list(WHOLE, "")),
     )
     .join("\n"),
 );
