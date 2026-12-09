@@ -127,7 +127,7 @@ html.gwd-on:not(.gwd-grid-light) :is(body, body :has(.kix-page-paginated,
     .waffle-borderless-embedded-object-overlay,
     [data-gwd-keep],
     iframe[src*='youtube'],
-  img, video, picture, #gwd-toggle, script, style, link
+  img, video, picture, [class*="scrim" i]:empty, #gwd-toggle, script, style, link
 ) {
   filter: var(--gwd-ui) !important;
 }
@@ -178,9 +178,9 @@ html.gwd-on:not(.gwd-grid-light) :is(body, body :has(.kix-page-paginated,
     .waffle-borderless-embedded-object-overlay,
     [data-gwd-keep],
     iframe[src*='youtube'],
-  img, video, picture, #gwd-toggle
+  img, video, picture, [class*="scrim" i]:empty, #gwd-toggle
 ) :is(img, video, picture, svg image,
-[style*='background-image: url("https://lh3.googleusercontent']):not(picture > *, img[src*='/icons/'][src$='.svg'],
+[style*='background-image: url("https://lh3.googleusercontent'], [class*="scrim" i]:empty):not(picture > *, img[src*='/icons/'][src$='.svg'],
 img[src^='data:image/svg']) {
   filter: var(--gwd-undo) !important;
 }
@@ -259,7 +259,7 @@ html.gwd-on.gwd-grid-light :is(body, body :has(#waffle-grid-container,
     .waffle-borderless-embedded-object-overlay,
     [data-gwd-keep],
     iframe[src*='youtube'],
-  img, video, picture, #gwd-toggle, script, style, link
+  img, video, picture, [class*="scrim" i]:empty, #gwd-toggle, script, style, link
 ) {
   filter: var(--gwd-ui) !important;
 }
@@ -313,18 +313,22 @@ html.gwd-on.gwd-grid-light :is(body, body :has(#waffle-grid-container,
     .waffle-borderless-embedded-object-overlay,
     [data-gwd-keep],
     iframe[src*='youtube'],
-  img, video, picture, #gwd-toggle
+  img, video, picture, [class*="scrim" i]:empty, #gwd-toggle
 ) :is(img, video, picture, svg image,
-[style*='background-image: url("https://lh3.googleusercontent']):not(picture > *, img[src*='/icons/'][src$='.svg'],
+[style*='background-image: url("https://lh3.googleusercontent'], [class*="scrim" i]:empty):not(picture > *, img[src*='/icons/'][src$='.svg'],
 img[src^='data:image/svg']) {
   filter: var(--gwd-undo) !important;
 }
 
 /*
  * Dialog scrims are translucent black; under the filter they'd turn into a
- * white haze over the whole page. Translucent white inverts back to black.
+ * white haze over the whole page. Generic scrims (SCRIM in the build script) are kept
+ * out of the filter, or inverted back inside it, like pictures: a black scrim
+ * stays black and an invisible one (menus add a transparent full-screen layer
+ * to catch outside clicks) stays invisible. Their opacity is never touched.
+ * Docs' own dialog backgrounds are only present while a dialog is open.
  */
-html.gwd-on :is([class*="scrim" i], .modal-dialog-bg, .docs-material-gm-dialog-bg) {
+html.gwd-on :is(.modal-dialog-bg, .docs-material-gm-dialog-bg) {
   background-color: rgb(255 255 255 / 0.55) !important;
   opacity: 1 !important;
 }

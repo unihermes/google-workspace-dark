@@ -72,7 +72,7 @@ html.gwd-on > body {
 {{ON}} :is(body, body :has({{KEEP}})) > :not(
   :has({{KEEP}}),
   {{KEEP}},
-  img, video, picture, #gwd-toggle, script, style, link
+  img, video, picture, {{SCRIM}}, #gwd-toggle, script, style, link
 ) {
   filter: var(--gwd-ui) !important;
 }
@@ -81,17 +81,21 @@ html.gwd-on > body {
 {{ON}} :is(body, body :has({{KEEP}})) > :not(
   :has({{KEEP}}),
   {{KEEP}},
-  img, video, picture, #gwd-toggle
-) :is(img, video, picture, {{MEDIA}}):not(picture > *, {{NOUNDO}}) {
+  img, video, picture, {{SCRIM}}, #gwd-toggle
+) :is(img, video, picture, {{MEDIA}}, {{SCRIM}}):not(picture > *, {{NOUNDO}}) {
   filter: var(--gwd-undo) !important;
 }
 /* @end */
 
 /*
  * Dialog scrims are translucent black; under the filter they'd turn into a
- * white haze over the whole page. Translucent white inverts back to black.
+ * white haze over the whole page. Generic scrims (SCRIM in the build script) are kept
+ * out of the filter, or inverted back inside it, like pictures: a black scrim
+ * stays black and an invisible one (menus add a transparent full-screen layer
+ * to catch outside clicks) stays invisible. Their opacity is never touched.
+ * Docs' own dialog backgrounds are only present while a dialog is open.
  */
-html.gwd-on :is([class*="scrim" i], .modal-dialog-bg, .docs-material-gm-dialog-bg) {
+html.gwd-on :is(.modal-dialog-bg, .docs-material-gm-dialog-bg) {
   background-color: rgb(255 255 255 / 0.55) !important;
   opacity: 1 !important;
 }
