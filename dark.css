@@ -182,7 +182,11 @@ html.gwd-on:not(.gwd-grid-light) :is(body, body :has(.kix-page-paginated,
   :has(iframe[src*='drive.google.com/viewer']),
   img, video, picture, [class*="scrim" i]:empty, #gwd-toggle
 ) :is(img, video, picture, svg image,
-[style*='background-image: url("https://lh3.googleusercontent'], [class*="scrim" i]:empty):not(picture > *, img[src*='/icons/'][src$='.svg'],
+[style*='background-image: url("https://lh3.googleusercontent'],
+svg:has([fill='white' i], [fill='#fff' i], [fill='#ffffff' i], [fill^='url(#']),
+.docs-branding-icon-img,
+[style*='/companion/icon_assets/'],
+[style*='/productlogos/'], [class*="scrim" i]:empty):not(picture > *, img[src*='/icons/'][src$='.svg'],
 img[src^='data:image/svg']) {
   filter: var(--gwd-undo) !important;
 }
@@ -319,7 +323,11 @@ html.gwd-on.gwd-grid-light :is(body, body :has(#waffle-grid-container,
   :has(iframe[src*='drive.google.com/viewer']),
   img, video, picture, [class*="scrim" i]:empty, #gwd-toggle
 ) :is(img, video, picture, svg image,
-[style*='background-image: url("https://lh3.googleusercontent'], [class*="scrim" i]:empty):not(picture > *, img[src*='/icons/'][src$='.svg'],
+[style*='background-image: url("https://lh3.googleusercontent'],
+svg:has([fill='white' i], [fill='#fff' i], [fill='#ffffff' i], [fill^='url(#']),
+.docs-branding-icon-img,
+[style*='/companion/icon_assets/'],
+[style*='/productlogos/'], [class*="scrim" i]:empty):not(picture > *, img[src*='/icons/'][src$='.svg'],
 img[src^='data:image/svg']) {
   filter: var(--gwd-undo) !important;
 }

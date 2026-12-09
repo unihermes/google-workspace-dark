@@ -40,7 +40,19 @@ const KEEP = [
 const KEEP_LIGHT_GRID = ["#waffle-grid-container"];
 
 // Media inside the filtered UI that is inverted back (besides img/video/picture).
-const MEDIA = ["svg image", "[style*='background-image: url(\"https://lh3.googleusercontent']"];
+const MEDIA = [
+  "svg image",
+  "[style*='background-image: url(\"https://lh3.googleusercontent']",
+  // Colored logos drawn as inline SVG (Drive's Docs/Slides/Sheets/PDF file
+  // icons): they have white details or gradients; monochrome UI icons use
+  // currentColor or no fill at all and stay inverted.
+  "svg:has([fill='white' i], [fill='#fff' i], [fill='#ffffff' i], [fill^='url(#'])",
+  // Docs/Slides/Sheets logo in the editor's top-left corner.
+  ".docs-branding-icon-img",
+  // App icons in the side panel (Calendar, Keep, Tasks, Contacts).
+  "[style*='/companion/icon_assets/']",
+  "[style*='/productlogos/']",
+];
 
 // Pictures inside the filtered UI that should stay inverted: monochrome icons
 // drawn as images, which would otherwise come out black on the dark UI.
