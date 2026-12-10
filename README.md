@@ -23,6 +23,10 @@ Everything is set from the toolbar popup.
 
 ## Install
 
+**[⬇ Install Workspace Dark for Firefox](https://github.com/unihermes/google-workspace-dark/releases/latest/download/workspace_dark.xpi)**: open this link in Firefox and click **Add** when it asks. Updates come from the [Releases](https://github.com/unihermes/google-workspace-dark/releases) page.
+
+Requires Firefox 128 or later. To build it yourself instead, see below.
+
 ### Temporary (for development)
 
 1. Open `about:debugging#/runtime/this-firefox`
